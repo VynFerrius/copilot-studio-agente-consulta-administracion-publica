@@ -81,7 +81,7 @@ Documentación oficial: [Document API Basics](https://learn.liferay.com/w/dxp/in
 | Listar carpetas | `GET /o/headless-delivery/v1.0/sites/{siteId}/document-folders` |
 | Contenido estructurado | `GET /o/headless-delivery/v1.0/sites/{siteId}/structured-contents` |
 
-1. En Liferay: *Panel de control → Seguridad → OAuth 2 Administration* → aplicación *Client Credentials* con *scopes* de **solo lectura** sobre `Liferay.Headless.Delivery`.
+1. En Liferay: *Panel de control → Seguridad → OAuth 2 Administration* → crear una aplicación con flujo *Authorization Code* y *scopes* de **solo lectura** sobre `Liferay.Headless.Delivery` (los conectores personalizados no admiten *client credentials*; ver apartado de autenticación). Alternativa: usuario técnico de solo lectura con autenticación básica.
 2. Descargar la definición OpenAPI de la instancia (`https://<liferay>/o/headless-delivery/v1.0/openapi.yaml`) y conservar solo las operaciones necesarias.
 3. Crear el conector con autenticación **OAuth 2.0** y su conexión.
 
@@ -113,8 +113,8 @@ Operaciones recomendadas: `buscar trámites` (texto, materia, estado, organismo)
 ### 3.4 Conectar un servicio web existente
 
 - **REST:** importar su OpenAPI en un conector personalizado y reapuntar las herramientas.
-- **SOAP:** crear el conector desde el WSDL (conversión SOAP a REST de Power Platform).
-- **Adaptador (recomendado):** usar la API de la demo como intermediario que traduce las llamadas del agente al servicio real y devuelve los mismos campos. Así el agente y el conector no cambian, sirve para REST y SOAP y las credenciales quedan protegidas en Azure.
+- **SOAP:** los conectores de Copilot Studio envuelven APIs REST; exponer el servicio como REST con Azure API Management (*SOAP to REST*) o con el adaptador (ver 3.6).
+- **Adaptador (recomendado):** usar la API de la demo como intermediario que traduce las llamadas del agente al servicio real y devuelve los mismos campos. Así el agente y el conector no cambian, sirve para REST y SOAP y las credenciales quedan protegidas en Azure (incluido OAuth 2.0 *client credentials*, no soportado directamente por los conectores).
 
 ```
 Agente ─► Conector ─► Adaptador (Azure Container Apps) ─► Servicio web real
@@ -123,6 +123,75 @@ Agente ─► Conector ─► Adaptador (Azure Container Apps) ─► Servicio w
 ### 3.5 Contrato de referencia
 
 La API simulada (`api/`, `connector/mock-api.swagger.yaml`) define las operaciones y campos que necesita el agente. Puede usarse como **especificación** para el equipo que desarrolle o habilite los servicios reales.
+
+### 3.6 Cómo crear la conexión con cada sistema (paso a paso)
+
+#### a) Elegir la vía según el servicio
+
+| Lo que ofrece el sistema | Vía recomendada |
+|---|---|
+| API **REST** con definición OpenAPI y autenticación compatible | **Conector personalizado** directo |
+| API **REST** sin definición OpenAPI | Conector personalizado creado desde cero (definiendo las operaciones a mano) |
+| Servicio **SOAP** (WSDL) | Los conectores de Copilot Studio envuelven APIs REST. Exponerlo como REST con **Azure API Management** (importar WSDL → *SOAP to REST*) o con el **adaptador** (apartado d) |
+| Autenticación **no compatible** con conectores (OAuth 2.0 *client credentials*, certificados, tokens propietarios) | **Adaptador** o API Management que gestione la autenticación |
+| Servicio solo accesible en la **red interna** | **Pasarela de datos local** (*on-premises data gateway*), o adaptador / API Management con acceso a la red interna |
+| Solo hay **exportación** de datos (JSON/CSV) | **Adaptador** que sirva la exportación con las operaciones de búsqueda y detalle |
+
+#### b) Autenticación
+
+Un conector personalizado admite: **sin autenticación**, **básica** (usuario y contraseña), **API key** y **OAuth 2.0** (*Generic OAuth 2*, *Microsoft Entra ID* y proveedores específicos). El flujo OAuth 2.0 ***client credentials* no está soportado** ([documentación](https://learn.microsoft.com/connectors/custom-connectors/connection-parameters)).
+
+| Conector | Opciones de autenticación |
+|---|---|
+| **Liferay** | OAuth 2.0 *Authorization Code* (aplicación OAuth de Liferay con la URL de redirección del conector), o básica con un usuario técnico de solo lectura. Para *client credentials*, usar el adaptador. |
+| **SIAC / DOGV** | Según el servicio: API key o básica (directo); OAuth 2.0 *Authorization Code* (directo); *client credentials*, certificado o SOAP (adaptador o API Management). |
+
+En las herramientas del agente se elige además qué credenciales se usan: **del autor** (una cuenta técnica común para todos los usuarios) o **del usuario** (cada usuario inicia sesión y solo ve lo que le corresponde).
+
+#### c) Crear el conector personalizado
+
+1. En Copilot Studio: agente → **Herramientas** → **+ Agregar una herramienta** → **Nueva herramienta** → **API REST**. Alternativa: Power Apps → **Conectores personalizados** → **Nuevo conector personalizado** → **Importar un archivo OpenAPI** o **Importar desde una URL de OpenAPI**.
+2. **General:** host y URL base del servicio, descripción e icono.
+3. **Seguridad:** tipo de autenticación.
+   - *API key:* nombre del parámetro y ubicación (encabezado o consulta).
+   - *Básica:* etiquetas de usuario y contraseña.
+   - *OAuth 2.0:* Client ID, Client secret, URL de autorización, URL de token, URL de actualización y ámbitos. Al guardar, copiar la **URL de redirección** que genera el conector y registrarla en el proveedor. En Liferay los endpoints son `https://<liferay>/o/oauth2/authorize` y `https://<liferay>/o/oauth2/token`.
+4. **Definición:** revisar cada operación (`operationId`, resumen y **descripción**, que el orquestador usará para decidir), marcar como obligatorios solo los parámetros imprescindibles, completar el esquema de respuesta con los campos que necesita el agente y eliminar las operaciones que no se vayan a usar.
+5. **Red interna (si aplica):** marcar **Conectarse mediante la puerta de enlace de datos local** y seleccionar la pasarela.
+6. **Crear conector** → **Probar:** crear una conexión con las credenciales y ejecutar cada operación con valores reales.
+7. Añadir cada operación como **herramienta** del agente (sección 4).
+
+#### d) Adaptador (para SOAP, exportaciones o autenticación no compatible)
+
+El adaptador es la API de la demo convertida en intermediario: recibe las llamadas del agente con el **mismo contrato** (`/siac/tramites`, `/dogv/publicaciones`, `/liferay/documents`…) y las traduce al servicio real. **El conector y las herramientas del agente no cambian.**
+
+```
+Agente ─► Conector (sin cambios) ─► Adaptador (Azure Container Apps) ─► Servicio real (REST, SOAP, exportación)
+```
+
+1. En `api/main.py`, sustituir la lectura de `data.py` por llamadas al servicio real (por ejemplo, `httpx` para REST o `zeep` para SOAP) y transformar la respuesta a los **mismos campos** que devuelve la demo.
+2. Guardar las credenciales del servicio como **secretos** de Container Apps y leerlas desde variables de entorno:
+   `az containerapp secret set -n <app> -g <rg> --secrets servicio-secret=<valor>` y `--env-vars SERVICIO_SECRET=secretref:servicio-secret`.
+3. Mantener la protección entre conector y adaptador (API key o Microsoft Entra ID).
+4. Volver a desplegar la imagen (`az acr build` + `az containerapp update --image …`).
+5. Si el servicio es interno, desplegar el entorno de Container Apps en una **red virtual** conectada a la red del organismo (VPN o ExpressRoute).
+
+Si solo hace falta convertir SOAP a REST sin lógica adicional, **Azure API Management** ([importar WSDL como REST](https://learn.microsoft.com/azure/api-management/restify-soap-api)) es una alternativa sin código; el conector se crea entonces sobre la API de API Management.
+
+#### e) Lista de comprobación antes de conectar
+
+- [ ] Documentación del servicio (OpenAPI o WSDL) y ejemplos de petición y respuesta.
+- [ ] URL de un entorno de pruebas y cómo se accede (Internet, pasarela o red privada).
+- [ ] Credencial de **solo lectura** y tipo de autenticación compatible (o adaptador).
+- [ ] Operación de **búsqueda** por texto (y, si es posible, filtros por fecha, estado, materia u organismo).
+- [ ] Operación de **detalle** por identificador.
+- [ ] Campos mínimos devueltos:
+  - **SIAC:** id, título, descripción, requisitos, plazo, canales, estado, organismo, URL de la ficha.
+  - **DOGV:** id, número de boletín, fecha, tipo, organismo, título, resumen, URL oficial.
+  - **Liferay:** id, título, descripción, carpeta, fechas, formato, URL del documento y, si es posible, texto o resumen.
+- [ ] Respuestas paginadas y de tamaño razonable, con tiempos de respuesta bajos.
+- [ ] Comportamiento ante un identificador inexistente (mejor una respuesta controlada que un error 4xx/5xx, que el chat muestra como error técnico).
+- [ ] Prueba de cada operación desde el conector y del agente en el panel de pruebas y con los conjuntos de evaluación.
 
 ---
 
