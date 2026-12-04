@@ -1,0 +1,225 @@
+mcs.metadata:
+  componentName: Inicio de la conversación
+  description: Saluda y muestra una tarjeta (no bloqueante) para elegir la fuente SIAC, DOGV, Liferay o todas. El usuario también puede preguntar directamente.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendMessage_M0LuhV
+      activity:
+        text:
+          - ¡Hola! Soy {System.Bot.Name}, el asistente de consulta de la administración. Puedo ayudarle con trámites, normativa y documentación.
+        speak:
+          - Hola, soy {System.Bot.Name}, el asistente de consulta de la administración.
+
+    - kind: SendActivity
+      id: sendCardFuente
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: |-
+              {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "type": "AdaptiveCard",
+                "version": "1.5",
+                "body": [
+                  {
+                    "type": "Container",
+                    "style": "emphasis",
+                    "bleed": true,
+                    "items": [
+                      {
+                        "type": "TextBlock",
+                        "text": "¿Dónde quiere buscar?",
+                        "weight": "Bolder",
+                        "size": "Large",
+                        "wrap": true
+                      },
+                      {
+                        "type": "TextBlock",
+                        "text": "Elija una fuente o pregunte directamente: buscaré donde corresponda.",
+                        "isSubtle": true,
+                        "spacing": "None",
+                        "wrap": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Medium",
+                    "style": "default",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "SIAC"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "🏛️",
+                                "size": "ExtraLarge"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "SIAC · Trámites y ayudas",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Procedimientos, requisitos, plazos y dónde tramitar.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Small",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "DOGV"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "📜",
+                                "size": "ExtraLarge"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "DOGV · Normativa y publicaciones",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Leyes, decretos, resoluciones y convocatorias oficiales.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Small",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "Liferay"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "📁",
+                                "size": "ExtraLarge"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "Liferay · Documentación",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Guías, manuales, instrucciones y circulares.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "Action.Submit",
+                    "title": "🏛️ SIAC",
+                    "data": {
+                      "fuente": "SIAC"
+                    }
+                  },
+                  {
+                    "type": "Action.Submit",
+                    "title": "📜 DOGV",
+                    "data": {
+                      "fuente": "DOGV"
+                    }
+                  },
+                  {
+                    "type": "Action.Submit",
+                    "title": "📁 Liferay",
+                    "data": {
+                      "fuente": "Liferay"
+                    }
+                  },
+                  {
+                    "type": "Action.Submit",
+                    "title": "🔎 Todas",
+                    "data": {
+                      "fuente": "Todas"
+                    }
+                  }
+                ]
+              }

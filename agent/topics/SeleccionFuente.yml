@@ -1,0 +1,69 @@
+mcs.metadata:
+  componentName: Selección de fuente
+  description: Se activa al pulsar una opción de las tarjetas (SIAC, DOGV, Liferay, Todas o Continuar) o una sugerencia de inicio ("Quiero consultar ..."). Guarda la fuente elegida y pregunta qué necesita.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnActivity
+  id: main
+  type: Message
+  condition: =!IsBlank(Text(System.Activity.Value.fuente)) || StartsWith(Lower(Trim(System.Activity.Text)), "quiero consultar")
+  actions:
+    - kind: SetVariable
+      id: setTopicFuente
+      variable: Topic.Fuente
+      value: '=If(!IsBlank(Text(System.Activity.Value.fuente)), Text(System.Activity.Value.fuente), If(!IsBlank(Find("siac", Lower(System.Activity.Text))), "SIAC", If(!IsBlank(Find("dogv", Lower(System.Activity.Text))), "DOGV", If(!IsBlank(Find("liferay", Lower(System.Activity.Text))), "Liferay", "Todas"))))'
+
+    - kind: ConditionGroup
+      id: condFuente
+      conditions:
+        - id: condContinuar
+          condition: =Topic.Fuente = "Continuar"
+          actions:
+            - kind: SendActivity
+              id: msgContinuar
+              activity: Perfecto, seguimos con este tema. ¿Qué más necesita saber?
+
+        - id: condSIAC
+          condition: =Topic.Fuente = "SIAC"
+          actions:
+            - kind: SetVariable
+              id: setSIAC
+              variable: Global.FuenteSeleccionada
+              value: SIAC
+            - kind: SendActivity
+              id: msgSIAC
+              activity: Perfecto, buscaré en **SIAC** (trámites y ayudas). ¿Qué necesita? Por ejemplo, "¿Qué ayudas de vivienda existen?"
+
+        - id: condDOGV
+          condition: =Topic.Fuente = "DOGV"
+          actions:
+            - kind: SetVariable
+              id: setDOGV
+              variable: Global.FuenteSeleccionada
+              value: DOGV
+            - kind: SendActivity
+              id: msgDOGV
+              activity: Perfecto, buscaré en el **DOGV** (normativa y publicaciones). ¿Qué necesita? Por ejemplo, "Busca normativa sobre educación".
+
+        - id: condLiferay
+          condition: =Topic.Fuente = "Liferay"
+          actions:
+            - kind: SetVariable
+              id: setLiferay
+              variable: Global.FuenteSeleccionada
+              value: Liferay
+            - kind: SendActivity
+              id: msgLiferay
+              activity: Perfecto, buscaré en **Liferay** (documentación). ¿Qué necesita? Por ejemplo, "Busca guías sobre procedimientos administrativos".
+
+      elseActions:
+        - kind: SetVariable
+          id: setTodas
+          variable: Global.FuenteSeleccionada
+          value: Todas
+        - kind: SendActivity
+          id: msgTodas
+          activity: De acuerdo, buscaré en **todas las fuentes** (SIAC, DOGV y Liferay). ¿Qué necesita?
+
+    - kind: EndDialog
+      id: endSel

@@ -1,0 +1,192 @@
+swagger: "2.0"
+info:
+  title: Mock API (SIAC DOGV Liferay)
+  description: "Conector de DEMO contra APIs SIMULADAS de SIAC, DOGV y Liferay desplegadas en Azure Container Apps. Los datos son ficticios y no constituyen información oficial de ninguna administración."
+  version: "1.0"
+host: <TU-CONTAINER-APP>.azurecontainerapps.io
+basePath: /
+schemes:
+  - https
+consumes: []
+produces:
+  - application/json
+securityDefinitions:
+  api_key:
+    type: apiKey
+    in: header
+    name: X-API-Key
+security:
+  - api_key: []
+paths:
+  /siac/tramites:
+    get:
+      operationId: BuscarTramitesSIAC
+      summary: Buscar trámites en SIAC
+      description: "Busca procedimientos, trámites, ayudas y servicios al ciudadano en el catálogo SIAC (simulado). Úsalo para preguntas sobre trámites, ayudas, requisitos, plazos o dónde realizar un trámite."
+      parameters:
+        - {name: q, in: query, type: string, required: false, x-ms-summary: Texto de búsqueda, description: "Palabras clave, p.ej. 'ayudas vivienda'"}
+        - {name: materia, in: query, type: string, required: false, x-ms-summary: Materia, description: "Vivienda, Educación, Servicios sociales, Familia o Medio ambiente"}
+        - {name: estado, in: query, type: string, required: false, x-ms-summary: Estado, description: "Abierto o Cerrado"}
+        - {name: top, in: query, type: integer, required: false, default: 10, x-ms-summary: Máximo de resultados}
+      responses:
+        "200":
+          description: Lista de trámites
+          schema: {$ref: "#/definitions/TramitesResponse"}
+  /siac/tramites/{id}:
+    get:
+      operationId: ObtenerTramiteSIAC
+      summary: Obtener detalle de trámite SIAC
+      description: "Devuelve el detalle completo (requisitos, plazo, canales) de un trámite SIAC por su id, p.ej. SIM-SIAC-001."
+      parameters:
+        - {name: id, in: path, type: string, required: true, x-ms-summary: Id del trámite}
+      responses:
+        "200":
+          description: Trámite
+          schema: {$ref: "#/definitions/Tramite"}
+  /dogv/publicaciones:
+    get:
+      operationId: BuscarPublicacionesDOGV
+      summary: Buscar publicaciones en el DOGV
+      description: "Busca normativa, resoluciones, decretos, órdenes y convocatorias publicadas en el DOGV (simulado) por palabra clave, categoría o rango de fechas."
+      parameters:
+        - {name: q, in: query, type: string, required: false, x-ms-summary: Palabras clave, description: "p.ej. 'ayudas públicas', 'educación'"}
+        - {name: categoria, in: query, type: string, required: false, x-ms-summary: Categoría, description: "Disposiciones generales, Otras disposiciones, Oposiciones y empleo público"}
+        - {name: desde, in: query, type: string, required: false, x-ms-summary: Fecha desde, description: "YYYY-MM-DD"}
+        - {name: hasta, in: query, type: string, required: false, x-ms-summary: Fecha hasta, description: "YYYY-MM-DD"}
+        - {name: top, in: query, type: integer, required: false, default: 10, x-ms-summary: Máximo de resultados}
+      responses:
+        "200":
+          description: Lista de publicaciones
+          schema: {$ref: "#/definitions/PublicacionesResponse"}
+  /dogv/publicaciones/{id}:
+    get:
+      operationId: ObtenerPublicacionDOGV
+      summary: Obtener publicación del DOGV
+      description: "Devuelve el detalle de una publicación DOGV por su id, p.ej. SIM-DOGV-2026-0101."
+      parameters:
+        - {name: id, in: path, type: string, required: true, x-ms-summary: Id de la publicación}
+      responses:
+        "200":
+          description: Publicación
+          schema: {$ref: "#/definitions/Publicacion"}
+  /liferay/documents:
+    get:
+      operationId: BuscarDocumentosLiferay
+      summary: Buscar documentos en Liferay
+      description: "Busca documentos (guías, manuales, instrucciones, circulares) en la plataforma documental Liferay (simulada, estilo Headless Delivery)."
+      parameters:
+        - {name: search, in: query, type: string, required: false, x-ms-summary: Texto de búsqueda, description: "p.ej. 'procedimientos administrativos'"}
+        - {name: documentFolderId, in: query, type: integer, required: false, x-ms-summary: Id de carpeta}
+        - {name: page, in: query, type: integer, required: false, default: 1, x-ms-summary: Página}
+        - {name: pageSize, in: query, type: integer, required: false, default: 10, x-ms-summary: Tamaño de página}
+      responses:
+        "200":
+          description: Página de documentos
+          schema: {$ref: "#/definitions/DocumentsPage"}
+  /liferay/documents/{documentId}:
+    get:
+      operationId: ObtenerDocumentoLiferay
+      summary: Obtener documento de Liferay
+      description: "Devuelve los metadatos y el contenido textual de un documento Liferay por su id numérico (p.ej. 50101). Úsalo para resumir un documento."
+      parameters:
+        - {name: documentId, in: path, type: integer, required: true, x-ms-summary: Id del documento}
+      responses:
+        "200":
+          description: Documento
+          schema: {$ref: "#/definitions/Document"}
+  /liferay/document-folders:
+    get:
+      operationId: ListarCarpetasLiferay
+      summary: Listar carpetas de Liferay
+      description: "Lista las carpetas de Documents and Media del sitio Liferay (simulado)."
+      responses:
+        "200":
+          description: Carpetas
+          schema:
+            type: object
+            properties:
+              aviso: {type: string}
+              totalCount: {type: integer}
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: integer}
+                    name: {type: string}
+                    description: {type: string}
+definitions:
+  Tramite:
+    type: object
+    properties:
+      encontrado: {type: boolean, description: 'false si el id no existe'}
+      mensaje: {type: string}
+      id: {type: string}
+      titulo: {type: string}
+      materia: {type: string}
+      organismo: {type: string}
+      descripcion: {type: string}
+      requisitos: {type: array, items: {type: string}}
+      plazo: {type: string}
+      canales: {type: array, items: {type: string}}
+      estado: {type: string}
+      url_referencia: {type: string}
+      fuente: {type: string}
+      aviso: {type: string}
+  TramitesResponse:
+    type: object
+    properties:
+      fuente: {type: string}
+      aviso: {type: string}
+      total: {type: integer}
+      tramites: {type: array, items: {$ref: "#/definitions/Tramite"}}
+  Publicacion:
+    type: object
+    properties:
+      encontrado: {type: boolean, description: 'false si el id no existe'}
+      mensaje: {type: string}
+      id: {type: string}
+      numero_dogv: {type: string}
+      fecha: {type: string}
+      categoria: {type: string}
+      tipo: {type: string}
+      titulo: {type: string}
+      organismo: {type: string}
+      resumen: {type: string}
+      tramite_relacionado: {type: string}
+      url_referencia: {type: string}
+      fuente: {type: string}
+      aviso: {type: string}
+  PublicacionesResponse:
+    type: object
+    properties:
+      fuente: {type: string}
+      aviso: {type: string}
+      total: {type: integer}
+      publicaciones: {type: array, items: {$ref: "#/definitions/Publicacion"}}
+  Document:
+    type: object
+    properties:
+      encontrado: {type: boolean, description: 'false si el id no existe'}
+      mensaje: {type: string}
+      id: {type: integer}
+      title: {type: string}
+      description: {type: string}
+      documentFolderId: {type: integer}
+      folderName: {type: string}
+      fileExtension: {type: string}
+      dateCreated: {type: string}
+      dateModified: {type: string}
+      contentUrl: {type: string}
+      content: {type: string}
+      fuente: {type: string}
+      aviso: {type: string}
+  DocumentsPage:
+    type: object
+    properties:
+      fuente: {type: string}
+      aviso: {type: string}
+      page: {type: integer}
+      pageSize: {type: integer}
+      totalCount: {type: integer}
+      items: {type: array, items: {$ref: "#/definitions/Document"}}

@@ -1,0 +1,33 @@
+mcs.metadata:
+  componentName: Alternativa
+  description: Este tema del sistema se desencadena cuando la expresión del usuario no coincide con ningún tema existente.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: ConditionGroup
+      id: condSeleccionFuente
+      conditions:
+        - id: condEsSeleccionFuente
+          condition: =StartsWith(Lower(Trim(System.Activity.Text)), "quiero consultar")
+          actions:
+            - kind: EndDialog
+              id: endSeleccionFuente
+
+    - kind: ConditionGroup
+      id: conditionGroup_LktzXw
+      conditions:
+        - id: conditionItem_tlGIVo
+          condition: =System.FallbackCount < 3
+          actions:
+            - kind: SendActivity
+              id: sendMessage_QZreqo
+              activity: |-
+                Solo puedo ayudarle con información de la administración: trámites y ayudas (SIAC), normativa y publicaciones oficiales (DOGV) y documentación (Liferay).
+                Por ejemplo, puede preguntarme: "¿Qué ayudas de vivienda existen?" o "Busca normativa sobre educación".
+
+      elseActions:
+        - kind: BeginDialog
+          id: 5aXj5M
+          dialog: <schema-del-agente>.topic.Escalate

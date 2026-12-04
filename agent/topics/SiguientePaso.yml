@@ -1,0 +1,250 @@
+mcs.metadata:
+  componentName: Siguiente paso
+  description: Al terminar cada respuesta del agente, ofrece continuar con el mismo tema o cambiar de área (SIAC, DOGV o Liferay).
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnPlanComplete
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendCardSiguiente
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: |-
+              {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "type": "AdaptiveCard",
+                "version": "1.5",
+                "body": [
+                  {
+                    "type": "TextBlock",
+                    "text": "¿Quiere seguir con esta información o consultar otra área?",
+                    "weight": "Bolder",
+                    "size": "Medium",
+                    "wrap": true
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Medium",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "Continuar"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "💬",
+                                "size": "Large"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "Continuar con este tema",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Haga más preguntas sobre lo mismo.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Small",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "SIAC"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "🏛️",
+                                "size": "Large"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "SIAC · Trámites y ayudas",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Procedimientos, requisitos y plazos.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Small",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "DOGV"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "📜",
+                                "size": "Large"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "DOGV · Normativa",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Leyes, resoluciones y convocatorias.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Container",
+                    "spacing": "Small",
+                    "selectAction": {
+                      "type": "Action.Submit",
+                      "data": {
+                        "fuente": "Liferay"
+                      }
+                    },
+                    "items": [
+                      {
+                        "type": "ColumnSet",
+                        "columns": [
+                          {
+                            "type": "Column",
+                            "width": "auto",
+                            "verticalContentAlignment": "Center",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "📁",
+                                "size": "Large"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "Liferay · Documentación",
+                                "weight": "Bolder",
+                                "wrap": true
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "Guías, manuales e instrucciones.",
+                                "isSubtle": true,
+                                "spacing": "None",
+                                "wrap": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "Action.Submit",
+                    "title": "💬 Continuar",
+                    "data": {
+                      "fuente": "Continuar"
+                    }
+                  },
+                  {
+                    "type": "Action.Submit",
+                    "title": "🏛️ SIAC",
+                    "data": {
+                      "fuente": "SIAC"
+                    }
+                  },
+                  {
+                    "type": "Action.Submit",
+                    "title": "📜 DOGV",
+                    "data": {
+                      "fuente": "DOGV"
+                    }
+                  },
+                  {
+                    "type": "Action.Submit",
+                    "title": "📁 Liferay",
+                    "data": {
+                      "fuente": "Liferay"
+                    }
+                  }
+                ]
+              }
